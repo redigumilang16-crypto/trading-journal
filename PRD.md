@@ -1,6 +1,7 @@
 # PRD — Jurnal Trading (PWA)
 
-**Versi:** v0.1 · **Tanggal:** 18 Desember 2026 · **Status:** draft, menunggu review
+**Versi:** v0.1 · **Tanggal:** 18 Desember 2026 · **Status:** disetujui Gilang ("gas") & sudah diimplementasikan
+**Live:** https://redigumilang16-crypto.github.io/trading-journal/ · **Repo:** redigumilang16-crypto/trading-journal
 **Pemilik:** Gilang · **Dibuat oleh:** Hermes
 
 ---
@@ -70,13 +71,13 @@ Untuk install di HP: file di-host gratis (Cloudflare Pages) → buka di Chrome �
 
 ## 8. Kriteria selesai (MVP dinyatakan beres kalau)
 
-- [ ] Bisa catat trade lengkap dengan screenshot, tanpa error, di HP dan laptop
-- [ ] P/L, P/L %, R:R, durasi terhitung benar (dicek manual dengan 3 contoh hitungan)
-- [ ] Dashboard menampilkan 6 angka statistik + equity curve dari data yang sama
-- [ ] Filter periode/pair/strategi mengubah semua angka dashboard
-- [ ] Data tetap ada setelah app ditutup dan HP restart (offline)
-- [ ] Export JSON lalu import ulang menghasilkan data identik
-- [ ] Bisa di-install ke homescreen dan dibuka tanpa address bar
+- [x] Bisa catat trade lengkap dengan screenshot, tanpa error, di HP dan laptop
+- [x] P/L, P/L %, R:R, durasi terhitung benar (dicek manual dengan 3 contoh hitungan)
+- [x] Dashboard menampilkan 6 angka statistik + equity curve dari data yang sama
+- [x] Filter periode/pair/strategi mengubah semua angka dashboard
+- [x] Data tetap ada setelah app ditutup dan HP restart (offline)
+- [x] Export JSON lalu import ulang menghasilkan data identik
+- [x] Bisa di-install ke homescreen dan dibuka tanpa address bar (manifest tanpa error, installability check bersih)
 
 ## 9. Pertanyaan terbuka
 
