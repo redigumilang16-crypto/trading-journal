@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<title>Jurnal Trading</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <h1>Jurnal Trading</h1>
+    <button class="icon-btn" id="btn-settings" aria-label="Pengaturan">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </div>
+
+  <div class="hero">
+    <p class="hero-label">Total P/L</p>
+    <p class="hero-value" id="s-total">0</p>
+    <p class="hero-sub" id="s-sub">belum ada trade</p>
+  </div>
+
+  <div class="filters">
+    <select id="filter-period" aria-label="Periode">
+      <option value="7">7 hari</option>
+      <option value="30" selected>30 hari</option>
+      <option value="90">90 hari</option>
+      <option value="all">Semua</option>
+    </select>
+    <select id="filter-pair" aria-label="Pair"><option value="all">Semua pair</option></select>
+    <select id="filter-strategy" aria-label="Strategi"><option value="all">Semua strategi</option></select>
+  </div>
+</header>
+
+<main>
+  <!-- RINGKASAN -->
+  <section id="view-summary" class="view">
+    <div class="stats">
+      <div class="stat"><span class="stat-k">Win rate</span><span class="stat-v" id="s-winrate">—</span></div>
+      <div class="stat"><span class="stat-k">Profit factor</span><span class="stat-v" id="s-pf">—</span></div>
+      <div class="stat"><span class="stat-k">Rata-rata win</span><span class="stat-v" id="s-avgwin">—</span></div>
+      <div class="stat"><span class="stat-k">Rata-rata loss</span><span class="stat-v" id="s-avgloss">—</span></div>
+      <div class="stat"><span class="stat-k">Expectancy / trade</span><span class="stat-v" id="s-exp">—</span></div>
+      <div class="stat"><span class="stat-k">Jumlah trade</span><span class="stat-v" id="s-count">0</span></div>
+    </div>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>Kurva ekuitas</h2>
+        <span class="muted" id="s-eq-note"></span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="equity" height="180"></canvas>
+        <p class="empty" id="eq-empty">Belum ada data untuk digambar.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>Trade terakhir</h2></div>
+      <div id="s-recent" class="list"></div>
+    </section>
+  </section>
+
+  <!-- TRADE -->
+  <section id="view-trades" class="view" hidden>
+    <div class="block-head">
+      <h2>Semua trade</h2>
+      <span class="muted" id="t-count"></span>
+    </div>
+    <input id="t-search" type="search" placeholder="Cari pair, strategi, catatan" class="search">
+    <div id="t-list" class="list"></div>
+  </section>
+
+  <!-- PELAJARAN -->
+  <section id="view-lessons" class="view" hidden>
+    <div class="block-head"><h2>Pelajaran</h2></div>
+    <div id="l-list" class="list"></div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab is-active" data-view="summary" id="nav-summary">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+    <span>Ringkasan</span>
+  </button>
+  <button class="tab" data-view="trades" id="nav-trades">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <span>Trade</span>
+  </button>
+  <button class="tab" data-view="lessons" id="nav-lessons">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M9 8h5M9 12h5"/></svg>
+    <span>Pelajaran</span>
+  </button>
+</nav>
+
+<button class="fab" id="btn-new">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M12 5v14M5 12h14"/></svg>
+  Catat trade
+</button>
+
+<!-- SHEET: FORM TRADE -->
+<div class="sheet" id="sheet-form" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="form-title">
+    <div class="sheet-head">
+      <h2 id="form-title">Trade baru</h2>
+      <button class="icon-btn" id="btn-cancel" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <form id="trade-form" novalidate>
+      <div class="field">
+        <label for="f-pair">Pair / simbol</label>
+        <input id="f-pair" list="pair-list" placeholder="BTCUSDT, XAUUSD, BBCA" required autocomplete="off">
+        <datalist id="pair-list"></datalist>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="f-market">Pasar</label>
+          <select id="f-market">
+            <option value="crypto">Crypto (USD)</option>
+            <option value="forex">Forex (lot)</option>
+            <option value="saham">Saham IDX</option>
+            <option value="manual">Manual</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Arah</label>
+          <div class="seg" id="f-dir">
+            <button type="button" data-dir="long" class="is-active">Long</button>
+            <button type="button" data-dir="short">Short</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field"><label for="f-entry">Entry</label><input id="f-entry" type="number" step="any" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="f-exit">Exit</label><input id="f-exit" type="number" step="any" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="f-sl">Stop loss</label><input id="f-sl" type="number" step="any" inputmode="decimal" placeholder="opsional"></div>
+        <div class="field"><label for="f-tp">Take profit</label><input id="f-tp" type="number" step="any" inputmode="decimal" placeholder="opsional"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="f-size" id="label-size">Ukuran posisi</label><input id="f-size" type="number" step="any" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="f-fee">Fee</label><input id="f-fee" type="number" step="any" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="row" id="row-manual" hidden>
+        <div class="field"><label for="f-manual">P/L manual</label><input id="f-manual" type="number" step="any" inputmode="decimal" placeholder="mis. -12.50"></div>
+      </div>
+
+      <div class="pl-preview" id="pl-preview" hidden>
+        <span class="muted">Hasil hitung</span>
+        <strong id="pl-preview-v">—</strong>
+      </div>
+
+      <div class="row dates">
+        <div class="field"><label for="f-in">Masuk</label><input id="f-in" type="datetime-local"></div>
+        <div class="field"><label for="f-out">Keluar <span class="opt">opsional</span></label><input id="f-out" type="datetime-local"></div>
+      </div>
+
+      <div class="field">
+        <label for="f-strategy">Strategi / setup</label>
+        <input id="f-strategy" list="strategy-list" placeholder="breakout, FVG, scalp EMA" autocomplete="off">
+        <datalist id="strategy-list"></datalist>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="f-emo-before">Emosi sebelum</label>
+          <select id="f-emo-before">
+            <option value="">—</option><option>Tenang</option><option>Yakin</option>
+            <option>FOMO</option><option>Takut</option><option>Balas dendam</option><option>Bosan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-emo-after">Emosi sesudah</label>
+          <select id="f-emo-after">
+            <option value="">—</option><option>Tenang</option><option>Puas</option>
+            <option>Nyesel</option><option>Kecewa</option><option>Netral</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-notes">Alasan masuk / catatan</label>
+        <textarea id="f-notes" rows="3" placeholder="Kenapa masuk di sini?"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-lesson">Pelajaran</label>
+        <textarea id="f-lesson" rows="2" placeholder="Apa yang bisa dibawa ke trade berikutnya?"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-shot">Screenshot chart</label>
+        <input id="f-shot" type="file" accept="image/*">
+        <div class="shot-preview" id="shot-preview" hidden>
+          <img id="shot-img" alt="Screenshot chart">
+          <button type="button" class="link-btn" id="shot-clear">Hapus gambar</button>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="submit" class="btn-primary" id="btn-save">Simpan trade</button>
+        <button type="button" class="btn-danger" id="btn-delete" hidden>Hapus trade</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SHEET: DETAIL -->
+<div class="sheet" id="sheet-detail" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="sheet-head">
+      <h2 id="detail-title">Detail trade</h2>
+      <button class="icon-btn" id="btn-detail-close" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="detail-body"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-primary" id="btn-edit">Edit trade</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: PENGATURAN -->
+<div class="sheet" id="sheet-settings" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h2 id="settings-title">Pengaturan</h2>
+      <button class="icon-btn" id="btn-settings-close" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="set-market">Pasar bawaan</label>
+      <select id="set-market">
+        <option value="crypto">Crypto / futures (USD)</option>
+        <option value="forex">Forex (lot)</option>
+        <option value="saham">Saham IDX (lembar)</option>
+        <option value="manual">Manual</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="set-currency">Mata uang tampilan</label>
+      <select id="set-currency"><option value="USD">USD ($)</option><option value="IDR">IDR (Rp)</option></select>
+    </div>
+    <div class="field">
+      <label for="set-lotvalue">Nilai per 1 lot (forex)</label>
+      <input id="set-lotvalue" type="number" step="any" inputmode="decimal">
+      <p class="hint">Standar pair XXX/USD = 100000. Pakai 100 untuk akun mikro.</p>
+    </div>
+
+    <div class="settings-actions">
+      <button type="button" class="btn-quiet" id="btn-export">Export data (JSON)</button>
+      <button type="button" class="btn-quiet" id="btn-import">Import data (JSON)</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+      <button type="button" class="btn-danger" id="btn-clear">Hapus semua data</button>
+    </div>
+    <p class="hint" id="data-count"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
